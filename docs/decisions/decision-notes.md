@@ -2,7 +2,7 @@
 
 The decisions behind this project: what I needed to solve, what I considered, what I picked, what it costs me, and how I proved it.
 
-**Milestone 1 entries (1 to 6, 8 and 9) are final as of 27 Dec 2026.** Decisions 7 and 10 come with milestone 2.
+**Milestone 1 entries (1 to 6, 8 and 9) are final as of 27 Dec 2026.** Decision 7 is a rough note, and 10 comes later in milestone 2.
 
 | # | Decision | Status |
 |---|---|---|
@@ -12,7 +12,7 @@ The decisions behind this project: what I needed to solve, what I considered, wh
 | 4 | Where rules are enforced | Final |
 | 5 | Holds outside the ledger | Final |
 | 6 | Concurrency control for balance checks (headline) | Final |
-| 7 | Architecture: modular monolith and in process message bus | Milestone 2 |
+| 7 | Architecture: one app and my own message bus | Rough note, proof to come |
 | 8 | Idempotency (headline) | Ledger half final; request keys in milestone 2 |
 | 9 | Authorisation status as a state machine | Final |
 | 10 | Timeouts, retries and reversals | Milestone 2 |
@@ -190,12 +190,33 @@ In MARS, two requests inserted the same row at once. One failed, the failed stat
 
 ---
 
-## 7. Architecture (milestone 2, early ideas)
-Carried over from my first log. I'll decide these properly at the start of milestone 2.
+## 7. Architecture: one app and my own message bus
+Rough note from 28 Dec. Polish it at the end of milestone 2.
 
-- One Spring Boot app with a package for each party (merchant, acquirer, card network, issuer), which only talk through a message bus. Other ideas were a layered app, which has no real boundaries, and microservices, which are heavy to run and debug alone.
-- Each party commits its own transactions, like real banks do. That's what makes a lost reply or a half finished payment possible to test.
-- A small message bus of my own that can delay, drop or repeat a message on purpose. Other ideas were Spring events, which have no replies or timeouts, and Kafka or RabbitMQ, which add a whole system to run.
+**Problem**
+Real banks are separate companies, so a message between them can get lost, arrive late or arrive twice. If EASTPAC calls the issuer's authorise method directly, an answer always comes back. The problem is hidden, and I'd have nothing to test timeouts and retries against.
+
+**Options**
+1. One app, with direct method calls between the parties
+2. One app, with a small message bus I build
+3. Four separate apps, with Kafka or RabbitMQ carrying the messages
+
+**Choice: one app with my own bus**
+This is a simulation, so I need to cause failures on purpose and see them happen. My bus can lose, delay or repeat a chosen message, and it does the same thing every time I run the test. Every message passes through one place, so the visualiser can show each step. If I never wanted to simulate failures, direct calls would be simpler and better.
+
+Four apps would be more realistic, but that's weeks of setup that has nothing to do with payments. Kafka and RabbitMQ are built to avoid losing messages, and I want to lose them. Spring's own events have no built in reply or timeout, and a tap needs both.
+
+Each party still commits its own transactions, like real banks do. So NAP can save a hold even when its reply never arrives.
+
+**Trade off**
+- One line of code becomes a request, a route, a reply and a wait. Every message has to reach the right party, and many payments run at once.
+- Bugs are harder to follow, because a payment is spread over several messages. Each message needs a shared payment ID so I can trace it.
+- Messages only live in memory, so a crash loses any that are on their way.
+- All parties share one app, so nothing physically stops one from calling another directly and skipping the bus.
+- It can't grow past one app. That's fine for a simulator, and real banks would need a proper messaging system.
+
+**Proof (to come)**
+Lose NAP's first reply on purpose. NAP has the hold saved, and EASTPAC times out.
 
 ---
 
