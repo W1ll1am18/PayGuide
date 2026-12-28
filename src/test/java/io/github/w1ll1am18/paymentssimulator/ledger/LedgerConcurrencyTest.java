@@ -16,25 +16,19 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Proof for decisions 6 (concurrency) and 8 (idempotency, ledger half).
- *
+
  * Every run FORCES the worst case instead of hoping for it: both threads read the balance,
  * then wait at a barrier until the other has read too, and only then write. So both
  * transactions always start from the same snapshot. Without the barrier the threads often
  * don't overlap at all, and the test passes without testing anything.
- *
+
  * Not @Transactional on purpose: each thread needs its own transaction.
  */
 @SpringBootTest
@@ -191,7 +185,7 @@ class LedgerConcurrencyTest {
     /** What a capture would do with no protection. Plain SQL, because post() now refuses READ COMMITTED. */
     private Callable<Object> unsafeCapture(long customer, CyclicBarrier bothRead) {
         TransactionTemplate readCommitted = new TransactionTemplate(txManager); // Postgres default isolation
-        return () -> readCommitted.execute(status -> {
+        return () -> readCommitted.execute(_ -> {
             BigDecimal shown = ledger.balance(customer); // both threads see 200
             await(bothRead);
             if (shown.compareTo(new BigDecimal("150.00")) < 0) {

@@ -3,7 +3,6 @@ package io.github.w1ll1am18.paymentssimulator.ledger;
 import io.github.w1ll1am18.paymentssimulator.PostgresTestConfig;
 import io.github.w1ll1am18.paymentssimulator.ledger.exceptions.InsufficientFundsException;
 import io.github.w1ll1am18.paymentssimulator.ledger.exceptions.RetriesExhaustedException;
-import io.github.w1ll1am18.paymentssimulator.ledger.SerializableTx;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

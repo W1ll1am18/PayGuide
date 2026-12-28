@@ -1,4 +1,4 @@
-package io.github.w1ll1am18.paymentssimulator.issuer;
+package io.github.w1ll1am18.paymentssimulator.issuer.enums;
 
 public enum HoldOutcome {
     NOT_FOUND,

@@ -1,5 +1,6 @@
 package io.github.w1ll1am18.paymentssimulator.ledger;
 
+import io.github.w1ll1am18.paymentssimulator.PostgresTestConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,7 +8,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
-import io.github.w1ll1am18.paymentssimulator.PostgresTestConfig;
 
 import java.math.BigDecimal;
 
