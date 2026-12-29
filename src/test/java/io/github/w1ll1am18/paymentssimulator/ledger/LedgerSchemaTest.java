@@ -28,8 +28,8 @@ class LedgerSchemaTest {
     void setUp() {
         // Runs inside each test's transaction, so it is rolled back too
         sam     = account("NAP", "CUSTOMER", null,                 "Sam's account",      "LIABILITY", "AUD");
-        cash    = account("NAP", "INTERNAL", "CASH",               "Cash",               "ASSET",     "AUD");
-        payable = account("NAP", "INTERNAL", "PAYABLE_TO_NETWORK", "Payable to network", "LIABILITY", "AUD");
+        cash    = account("NAP", "INTERNAL", "TEST_CASH",    "Test cash",    "ASSET",     "AUD");
+        payable = account("NAP", "INTERNAL", "TEST_PAYABLE", "Test payable", "LIABILITY", "AUD");
         beanCo  = account("EASTPAC", "MERCHANT", null,                 "Bean Co's account",  "LIABILITY", "AUD");
     }
 
